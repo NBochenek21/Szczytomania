@@ -214,7 +214,7 @@ Wdrożenie (raz, potem po zmianach w `firebase/functions` albo regułach) – wy
 
 ```
 cd firebase/functions && npm install && cd ../..
-firebase deploy --only functions,firestore:rules
+firebase deploy --only functions,firestore:rules,storage
 ```
 
 Region funkcji (`firebase/functions/index.js`) musi pasować do lokalizacji bazy Firestore – domyślnie
@@ -228,6 +228,38 @@ adb shell am broadcast -n pl.szczytomania/.notifications.DebugPushReceiver --es 
 
 `type` to też `friend_invite` i `friend_accepted` (bez `peakId`). Z serwerem: dwa konta znajomych na dwóch
 telefonach – zdobycz jednego daje powiadomienie na drugim.
+
+## Usuwanie konta
+
+Profil → *Edycja konta* → *Usuń konto*: obecne hasło i potwierdzenie w okienku. Wymaga internetu.
+
+Telefon usuwa tylko konto w Firebase Authentication (`AuthRepository.deleteAccount`). Resztę sprząta serwer –
+funkcja `onAccountDeleted` (`firebase/functions/accountCleanup.js`), bo część danych leży w cudzych dokumentach,
+których telefon nie może zmieniać:
+
+- profil `users/{uid}` ze zdobyczami i telefonami do powiadomień, rezerwacja nicku w `nicks` (nick się zwalnia),
+- znajomości i zaproszenia,
+- własne zestawy; z cudzych – miejsce na liście udostępnień,
+- własne wyzwania; z cudzych – miejsce w wyzwaniu i wynik,
+- zdjęcia ze szczytów w Storage (`users/{uid}/...`).
+
+Reguły nie pozwalają telefonowi usuwać profilu, zdobyczy ani zdjęć – funkcja ma uprawnienia administratora.
+
+## Testy reguł bezpieczeństwa
+
+`firebase/rules-tests` – testy reguł Firestore i Storage na emulatorze Firebase (profile i nicki, znajomi i kto
+widzi zdobycze, zdobycze i zdjęcia, zestawy, wyzwania) oraz test sprzątania danych po usunięciu konta.
+Wymagają Node.js, Javy (emulator) i Firebase CLI (`npm install -g firebase-tools`):
+
+```
+cd firebase/functions && npm install && cd ../rules-tests
+npm install
+npm test
+```
+
+Każdy test zapisuje albo czyta dane tak jak aplikacja i sprawdza, czy reguły na to pozwalają (np. „obcy nie widzi
+zdobyczy”, „nie można zaprosić do wyzwania obcej osoby”). Po każdej zmianie reguł: `npm test`, potem publikacja
+(`firebase deploy --only firestore:rules,storage` albo wklejenie w konsoli).
 
 ## Struktura projektu
 

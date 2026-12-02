@@ -46,8 +46,10 @@ service cloud.firestore {
         return friendship.status == 'accepted' || friendship.from == uid;
       }
 
-      // Nick i zdjęcie widzi każdy zalogowany (potrzebne do wyszukiwania znajomych).
-      allow read: if signedIn();
+      // Nick i zdjęcie widzi każdy zalogowany (potrzebne do wyszukiwania znajomych). Wyszukiwanie
+      // pobiera najwyżej 20 osób naraz – nie da się ściągnąć jednym zapytaniem listy wszystkich użytkowników.
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 20;
 
       // Profil zakłada tylko właściciel, z czasem serwera i bez dodatkowych pól.
       allow create: if isOwner()
@@ -60,7 +62,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nick', 'nickLower', 'photoUrl'])
         && validNick();
 
-      // Usuwanie konta zrobimy w tygodniu 7 (razem z danymi i zdjęciami).
+      // Profil i resztę danych usuwa serwer po usunięciu konta (funkcja onAccountDeleted,
+      // firebase/functions/accountCleanup.js) – ma uprawnienia administratora, więc reguły go nie dotyczą.
       allow delete: if false;
 
       // Telefony do powiadomień push: users/{uid}/devices/{token FCM}. Widzi i zmienia je tylko
@@ -105,7 +108,7 @@ service cloud.firestore {
           && request.resource.data.photoStatus == 'uploaded'
           && request.resource.data.photoUrl is string;
 
-        // Usuwanie zdobyczy – razem z kontem w tygodniu 7.
+        // Zdobyczy nie usuwa się pojedynczo – znikają tylko razem z kontem (onAccountDeleted).
         allow delete: if false;
       }
     }

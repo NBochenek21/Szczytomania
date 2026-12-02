@@ -24,7 +24,7 @@ import pl.szczytomania.data.firestore.NickTakenException
 import pl.szczytomania.data.firestore.UserRepository
 
 /** Część ekranu edycji konta – każda ma własny przycisk i komunikat. */
-enum class AccountSection { NICK, EMAIL, PASSWORD }
+enum class AccountSection { NICK, EMAIL, PASSWORD, DELETE }
 
 /** Wynik ostatniej akcji: komunikat w danej części ekranu, sukces (zielony) albo błąd (czerwony). */
 data class AccountMessage(val section: AccountSection, @param:StringRes val text: Int, val success: Boolean)
@@ -69,6 +69,12 @@ class EditAccountViewModel(
         if (currentPassword.isEmpty()) return fail(AccountSection.PASSWORD, R.string.account_current_password_empty)
         if (!isValidPassword(newPassword)) return fail(AccountSection.PASSWORD, R.string.auth_error_password_short)
         run(AccountSection.PASSWORD, R.string.account_password_changed) { auth.changePassword(currentPassword, newPassword) }
+    }
+
+    /** Usunięcie konta. Po sukcesie Firebase wylogowuje, a aplikacja sama wraca do ekranu logowania. */
+    fun deleteAccount(currentPassword: String) {
+        if (currentPassword.isEmpty()) return fail(AccountSection.DELETE, R.string.account_current_password_empty)
+        run(AccountSection.DELETE, R.string.account_deleted) { auth.deleteAccount(currentPassword) }
     }
 
     private fun fail(section: AccountSection, @StringRes text: Int) =
