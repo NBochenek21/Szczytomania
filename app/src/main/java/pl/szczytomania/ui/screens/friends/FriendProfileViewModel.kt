@@ -1,5 +1,6 @@
 package pl.szczytomania.ui.screens.friends
 
+import pl.szczytomania.data.firestore.ConquestsVisibility
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -31,6 +32,8 @@ data class FriendProfileUiState(
     val friendship: Friendship? = null,
     val since: Date? = null,
     val comparison: FriendComparison? = null,
+    /** Znajomy w ustawieniach prywatności ukrył zdobycze ("tylko ja"). */
+    val conquestsHidden: Boolean = false,
 )
 
 /** Profil znajomego (mockup 09): statystyki, wyścig w Koronie Gór Polski i jego zdobycze. */
@@ -71,6 +74,7 @@ class FriendProfileViewModel(
             friendship = friendship,
             since = friendship?.since,
             comparison = data?.let { FriendComparison.of(friendConquests, mine, it.peaksById, it.sets) },
+            conquestsHidden = profile?.conquestsVisibility == ConquestsVisibility.ONLY_ME,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FriendProfileUiState())
 

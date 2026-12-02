@@ -1,5 +1,6 @@
 package pl.szczytomania.ui.screens.profile
 
+import pl.szczytomania.data.firestore.ConquestsVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,7 +52,7 @@ import java.util.Locale
 
 /**
  * Ekran profilu (mockup 11_Profil): awatar, nick, statystyki, postęp w zestawach i wylogowanie.
- * Motyw, edycja konta, ustawienia, mapy regionów i prywatność dochodzą w tygodniu 5.
+ * Ustawienia: motyw, edycja konta, mapy regionów, powiadomienia i prywatność.
  */
 @Composable
 fun ProfileScreen(
@@ -149,8 +151,21 @@ fun ProfileScreen(
             // Powiadomienia push o znajomych (zdobycze, zaproszenia) – notifications/.
             val notifications = rememberNotificationsSwitch()
             SettingsRow(R.drawable.ic_bell, stringResource(R.string.settings_notifications), onClick = notifications::toggle) {
-                Switch(checked = notifications.checked, onCheckedChange = { notifications.toggle() })
+                Switch(
+                    checked = notifications.checked,
+                    onCheckedChange = { notifications.toggle() },
+                    // Kolory z motywu aplikacji zamiast domyślnych z Material (fioletowe tło).
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.surface,
+                        checkedTrackColor = SzczytomaniaTheme.colors.conquered,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                        uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                    ),
+                )
             }
+            DashedDivider(Modifier.padding(horizontal = 16.dp))
+            PrivacyRow(state.conquestsVisibility, viewModel::setConquestsVisibility)
             DashedDivider(Modifier.padding(horizontal = 16.dp))
             SettingsRow(R.drawable.ic_logout, stringResource(R.string.profile_sign_out), onClick = viewModel::signOut, danger = true)
         }
@@ -185,6 +200,42 @@ private fun SettingsRow(
             trailing != null -> trailing()
             onClick != null && !danger -> Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** Prywatność: kto widzi moje zdobycze – znajomi albo tylko ja. Opis pod spodem mówi, co to zmienia. */
+@Composable
+private fun PrivacyRow(visibility: ConquestsVisibility, onChange: (ConquestsVisibility) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(R.string.settings_privacy),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 16.dp),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 40.dp)) {
+            PillButton(
+                stringResource(R.string.settings_privacy_friends),
+                selected = visibility == ConquestsVisibility.FRIENDS,
+                onClick = { onChange(ConquestsVisibility.FRIENDS) },
+            )
+            PillButton(
+                stringResource(R.string.settings_privacy_only_me),
+                selected = visibility == ConquestsVisibility.ONLY_ME,
+                onClick = { onChange(ConquestsVisibility.ONLY_ME) },
+            )
+        }
+        Text(
+            stringResource(
+                if (visibility == ConquestsVisibility.FRIENDS) R.string.settings_privacy_friends_hint else R.string.settings_privacy_only_me_hint,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 40.dp),
+        )
     }
 }
 

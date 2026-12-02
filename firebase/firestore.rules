@@ -40,10 +40,12 @@ service cloud.firestore {
       }
 
       // Zdobycze może zobaczyć znajomy (zaproszenie zaakceptowane) i osoba, którą właściciel
-      // zaprosił – żeby przy zaproszeniu widziała, ile ma szczytów.
+      // zaprosił – żeby przy zaproszeniu widziała, ile ma szczytów. Chyba że właściciel w ustawieniach
+      // prywatności wybrał "tylko ja" (conquestsVisibility == 'private'; brak pola = znajomi).
       function canSeeConquests() {
         let friendship = get(friendshipPath(request.auth.uid, uid)).data;
-        return friendship.status == 'accepted' || friendship.from == uid;
+        let visibility = get(/databases/$(database)/documents/users/$(uid)).data.get('conquestsVisibility', 'friends');
+        return visibility == 'friends' && (friendship.status == 'accepted' || friendship.from == uid);
       }
 
       // Nick i zdjęcie widzi każdy zalogowany (potrzebne do wyszukiwania znajomych).
@@ -55,10 +57,14 @@ service cloud.firestore {
         && validNick()
         && request.resource.data.createdAt == request.time;
 
-      // Właściciel może zmienić nick i zdjęcie, ale nie datę założenia konta.
-      allow update: if isOwner()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nick', 'nickLower', 'photoUrl'])
-        && validNick();
+      // Właściciel może zmienić nick i zdjęcie, ale nie datę założenia konta. Osobno – ustawienie
+      // prywatności "kto widzi moje zdobycze": znajomi albo tylko ja.
+      allow update: if isOwner() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nick', 'nickLower', 'photoUrl'])
+          && validNick())
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['conquestsVisibility'])
+          && request.resource.data.conquestsVisibility in ['friends', 'private'])
+      );
 
       // Usuwanie konta zrobimy w tygodniu 7 (razem z danymi i zdjęciami).
       allow delete: if false;

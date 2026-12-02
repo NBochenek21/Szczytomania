@@ -130,7 +130,9 @@ fun FriendProfileScreen(friendUid: String, onBack: () -> Unit, viewModel: Friend
         if (friendKgp != null && myKgp != null) KgpRace(state.nick, friendKgp, myKgp, comparison.kgpLead)
 
         SectionLabel(stringResource(R.string.friend_conquests, state.nick))
-        if (comparison.conquests.isEmpty()) {
+        if (state.conquestsHidden) {
+            Text(stringResource(R.string.friend_conquests_hidden, state.nick), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (comparison.conquests.isEmpty()) {
             Text(stringResource(R.string.friend_no_conquests, state.nick), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             val shown = if (showAll) comparison.conquests else comparison.conquests.take(SHOWN_CONQUESTS)

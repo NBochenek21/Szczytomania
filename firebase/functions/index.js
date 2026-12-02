@@ -52,6 +52,10 @@ exports.onConquestCreated = onDocumentCreated("users/{uid}/conquests/{conquestId
   if (!conquest) return;
   const uid = event.params.uid;
 
+  // Ustawienia prywatności: "tylko ja" – znajomi nie dostają powiadomienia o zdobyczy.
+  const profile = await getFirestore().collection("users").doc(uid).get();
+  if (profile.get("conquestsVisibility") === "private") return;
+
   // Bez filtra po statusie: zapytanie array-contains + status wymagałoby dodatkowego indeksu.
   const friendships = await getFirestore().collection("friendships").where("users", "array-contains", uid).get();
   const friends = notifications.acceptedFriendUids(friendships.docs.map((doc) => doc.data()), uid);
