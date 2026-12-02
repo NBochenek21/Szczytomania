@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wersja jednokolorowa ikony dla ikon motywowych (Android 13+). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pomniejszone i przesunięte w dół, żeby chorągiewka nie wychodziła poza koło ikony. -->
+    <group android:scaleX="0.8" android:scaleY="0.8" android:pivotX="54" android:pivotY="54" android:translateY="5">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M28,72 L46,44 L56,59 L46,72 Z M40,72 L64,38 L82,72 Z M63,25 h2 v14 h-2 z M65,25 L76,29 L65,33 Z" />
+    </group>
+</vector>

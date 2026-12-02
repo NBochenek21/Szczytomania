@@ -23,8 +23,8 @@ android {
         applicationId = "pl.szczytomania"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
 
         buildConfigField(
             "String",
@@ -36,6 +36,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Plik APK do rozdania (zajęcia, testy na telefonach) – podpisany kluczem debug z Android Studio,
+            // żeby dało się go zainstalować bez własnego klucza. Do Google Play potrzebny byłby osobny klucz.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

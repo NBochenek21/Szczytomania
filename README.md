@@ -83,7 +83,7 @@ Reguły bezpieczeństwa są w `firebase/firestore.rules`. Po każdej zmianie trz
 
 | Dokument | Pola |
 |---|---|
-| `users/{uid}` – profil | `nick` (3–20 znaków: litery bez polskich znaków, cyfry, `.` `_` `-`), `nickLower` (nick małymi literami – do wyszukiwania), `photoUrl` (na razie `null`), `createdAt` (czas serwera) |
+| `users/{uid}` – profil | `nick` (3–20 znaków: litery bez polskich znaków, cyfry, `.` `_` `-`), `nickLower` (nick małymi literami – do wyszukiwania), `photoUrl` (na razie `null`), `createdAt` (czas serwera), `conquestsVisibility` (`friends` – zdobycze widzą znajomi, `private` – tylko właściciel; brak pola = `friends`) |
 | `nicks/{nick małymi literami}` – zajęty nick | `uid` właściciela |
 | `friendships/{uid1_uid2}` – znajomość, jedna na parę osób | `users` (oba uid), `from` (kto zaprosił), `to`, `status` (`pending` – zaproszenie, `accepted` – znajomi), `createdAt`, `acceptedAt` (czas serwera) |
 | `challenges/{id}` – wyzwanie (wyścig na zestaw) | `ownerId`, `setName`, `peakIds` (kopia szczytów zestawu), `mode` (`first` – kto pierwszy, `most` – kto więcej do daty), `participants` (właściciel na pierwszym miejscu i 1–9 jego znajomych, bez powtórzeń), `createdAt` (start, czas serwera), `endsAt` (tylko w `most`, najwyżej ~rok naprzód), `scores.{uid}` = `{done, completedAt}` – każdy zapisuje tylko swój wynik |
@@ -228,6 +228,38 @@ adb shell am broadcast -n pl.szczytomania/.notifications.DebugPushReceiver --es 
 
 `type` to też `friend_invite` i `friend_accepted` (bez `peakId`). Z serwerem: dwa konta znajomych na dwóch
 telefonach – zdobycz jednego daje powiadomienie na drugim.
+
+## Wyzwania
+
+Menu → *Wyzwania*: wyścig ze znajomymi (do 9 osób) na wybrany zestaw – gotowy, własny albo udostępniony.
+Dwa rodzaje: *kto pierwszy* zdobędzie cały zestaw i *kto więcej* szczytów zestawu zdobędzie do daty
+(tydzień, 2 tygodnie albo miesiąc). Liczą się szczyty zdobyte od startu wyzwania.
+
+Wynik każdej osoby liczy jej telefon z jej zdobyczy (`ui/screens/challenges/ChallengeLogic.kt`) i zapisuje
+w `scores.{uid}` (`data/repository/Challenges.kt` – na bieżąco, dopóki aplikacja jest otwarta). Dzięki temu
+ranking działa także wtedy, gdy nie każdy uczestnik jest znajomym każdego. Ranking: w *kto pierwszy* najpierw
+osoby z całym zestawem (kto wcześniej, ten wyżej), potem reszta po liczbie szczytów; w *kto więcej* – po
+liczbie szczytów; równe wyniki mają to samo miejsce.
+
+## Prywatność
+
+Profil → *Kto widzi moje zdobycze*: *Znajomi* (domyślnie) albo *Tylko ja*. Przy *Tylko ja* reguły nie wpuszczają
+znajomych do `users/{uid}/conquests`, profil znajomego pokazuje „ukrywa swoje zdobycze”, a Cloud Function
+`onConquestCreated` nie wysyła znajomym powiadomień. W wyzwaniach nadal widać sam wynik (liczbę szczytów).
+
+## Plik instalacyjny APK
+
+```
+./gradlew assembleRelease
+```
+
+Plik: `app/build/outputs/apk/release/app-release.apk` (wersja 1.0.0). Jest podpisany kluczem debug z Android
+Studio, więc instaluje się na każdym telefonie z Androidem 8.0+ (trzeba zezwolić na instalację z nieznanych
+źródeł). Klucz MapTiler z `local.properties` trafia do pliku – bez niego mapa używa OpenFreeMap. Pliki `.apk`
+nie trafiają do repozytorium.
+
+Ikona aplikacji jest wektorowa i adaptacyjna (`res/mipmap-anydpi/ic_launcher.xml`, rysunek w
+`res/drawable/ic_launcher_*.xml`) – z wersją jednokolorową do ikon motywowych Androida 13+.
 
 ## Struktura projektu
 
