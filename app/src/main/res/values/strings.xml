@@ -290,6 +290,14 @@
     <string name="friend_remove_body">Przestaniecie widzieć nawzajem swoje zdobycze. Zaproszenie można potem wysłać ponownie.</string>
     <string name="friend_remove_confirm">Usuń</string>
 
+    <!-- Prywatność -->
+    <string name="settings_privacy">Kto widzi moje zdobycze</string>
+    <string name="settings_privacy_friends">Znajomi</string>
+    <string name="settings_privacy_only_me">Tylko ja</string>
+    <string name="settings_privacy_friends_hint">Znajomi widzą Twoje zdobyte szczyty i dostają powiadomienia o nowych.</string>
+    <string name="settings_privacy_only_me_hint">Zdobycze widzisz tylko Ty. Znajomi nie dostają powiadomień, a w wyzwaniach widać tylko Twój wynik.</string>
+    <string name="friend_conquests_hidden">%1$s ukrywa swoje zdobycze.</string>
+
     <!-- Wyzwania -->
     <string name="nav_challenges">Wyzwania</string>
     <string name="challenges_new">Nowe wyzwanie</string>

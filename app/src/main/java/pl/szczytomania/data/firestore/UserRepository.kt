@@ -16,7 +16,21 @@ data class UserProfile(
     val nick: String,
     /** Data założenia konta (czas serwera); null, dopóki zapis nie dotrze na serwer. */
     val createdAt: Date?,
+    /** Kto widzi zdobycze: znajomi (domyślnie) albo tylko właściciel. */
+    val conquestsVisibility: ConquestsVisibility = ConquestsVisibility.FRIENDS,
 )
+
+/** Ustawienie prywatności "kto widzi moje zdobycze" (pole `conquestsVisibility` w profilu). */
+enum class ConquestsVisibility(val key: String) {
+    FRIENDS("friends"),
+    ONLY_ME("private"),
+    ;
+
+    companion object {
+        /** Brak pola (konta sprzed tego ustawienia) = znajomi, jak wcześniej. */
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: FRIENDS
+    }
+}
 
 /** Użytkownik znaleziony w wyszukiwarce znajomych. */
 data class UserHit(val uid: String, val nick: String)
@@ -146,11 +160,18 @@ class UserRepository(private val db: FirebaseFirestore = FirebaseFirestore.getIn
                         nick = it.getString("nick").orEmpty(),
                         // Przed potwierdzeniem przez serwer bierzemy szacowany czas zapisu.
                         createdAt = it.getTimestamp("createdAt", ServerTimestampBehavior.ESTIMATE)?.toDate(),
+                        conquestsVisibility = ConquestsVisibility.of(it.getString("conquestsVisibility")),
                     )
                 },
             )
         }
         awaitClose { registration.remove() }
+    }
+
+    /** Zmienia, kto widzi zdobycze użytkownika. Bez zasięgu zmiana czeka w telefonie i wyśle się sama. */
+    fun setConquestsVisibility(uid: String, visibility: ConquestsVisibility) {
+        users().document(uid).update("conquestsVisibility", visibility.key)
+            .addOnFailureListener { Log.e(TAG, "Nie udało się zmienić prywatności zdobyczy", it) }
     }
 
     private fun users() = db.collection(USERS)

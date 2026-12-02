@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.szczytomania.data.auth.AuthRepository
+import pl.szczytomania.data.firestore.ConquestsVisibility
 import pl.szczytomania.data.firestore.UserRepository
 import pl.szczytomania.data.repository.ConqueredPeaks
 import pl.szczytomania.data.repository.PeakRepository
@@ -30,16 +31,18 @@ data class ProfileUiState(
     val memberSince: Date? = null,
     /** null, dopóki nie wczytają się szczyty i zestawy. */
     val stats: ProfileStats? = null,
+    /** Ustawienie prywatności: kto widzi moje zdobycze. */
+    val conquestsVisibility: ConquestsVisibility = ConquestsVisibility.FRIENDS,
 ) {
     val initial: String get() = avatarInitial(nick)
 }
 
 /** Profil zalogowanego użytkownika: nick z Firestore, statystyki ze zdobyczy, wylogowanie. */
 class ProfileViewModel(
-    uid: String?,
+    private val uid: String?,
     email: String?,
     private val authRepository: AuthRepository,
-    userRepository: UserRepository,
+    private val userRepository: UserRepository,
     repository: PeakRepository,
     conqueredIds: Flow<Set<String>>,
 ) : ViewModel() {
@@ -58,6 +61,7 @@ class ProfileViewModel(
             nick = profile?.nick?.takeIf { it.isNotBlank() } ?: fallbackNick,
             memberSince = profile?.createdAt,
             stats = data?.let { ProfileStats.of(it.peaksById, it.sets, conquered) },
+            conquestsVisibility = profile?.conquestsVisibility ?: ConquestsVisibility.FRIENDS,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState(nick = fallbackNick))
 
@@ -67,6 +71,10 @@ class ProfileViewModel(
                 .onSuccess { loaded.value = it }
                 .onFailure { Log.e("ProfileViewModel", "Nie udało się wczytać szczytów i zestawów", it) }
         }
+    }
+
+    fun setConquestsVisibility(visibility: ConquestsVisibility) {
+        uid?.let { userRepository.setConquestsVisibility(it, visibility) }
     }
 
     /** Po wylogowaniu MainActivity sama pokazuje ekran logowania. */

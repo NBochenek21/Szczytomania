@@ -51,6 +51,14 @@ test('zapraszający nie akceptuje sam za zaproszonego', () => denied(accept('ali
 test('akceptacja ze zmianą innych pól – odmowa', () => denied(accept('bob', { from: 'bob' })));
 test('bob akceptuje', () => allowed(accept('bob')));
 test('po akceptacji alice widzi zdobycze boba', () => allowed(conquestsOf('alice', 'bob')));
+// Prywatność (Profil → "Kto widzi moje zdobycze"): "Tylko ja" zamyka zdobycze także przed znajomymi.
+const visibility = (uid, value) => updateDoc(doc(as(uid), 'users', uid), { conquestsVisibility: value });
+test('nieznana wartość prywatności – odmowa', () => denied(visibility('bob', 'everyone')));
+test('nie można zmienić cudzej prywatności', () => denied(updateDoc(doc(as('alice'), 'users', 'bob'), { conquestsVisibility: 'private' })));
+test('bob ukrywa zdobycze', () => allowed(visibility('bob', 'private')));
+test('znajoma nie widzi ukrytych zdobyczy', () => denied(conquestsOf('alice', 'bob')));
+test('bob widzi swoje mimo ukrycia', () => allowed(conquestsOf('bob', 'bob')));
+test('bob znów pokazuje zdobycze znajomym', () => allowed(visibility('bob', 'friends')));
 test('obcy nie usunie cudzej znajomości', () => denied(deleteDoc(doc(as('carol'), 'friendships', ab))));
 test('każde z dwojga może usunąć znajomość', () => allowed(deleteDoc(doc(as('alice'), 'friendships', ab))));
 test('po usunięciu zdobycze znów niewidoczne', () => denied(conquestsOf('alice', 'bob')));

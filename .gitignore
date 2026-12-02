@@ -15,6 +15,9 @@ local.properties
 # Własne szczyty testowe (np. przy domu) – repozytorium jest publiczne, więc zostają tylko u siebie
 app/src/debug/assets/peaks/peaks_local.json
 
+# Gotowe pliki instalacyjne – rozdajemy je osobno, nie przez repozytorium
+*.apk
+
 # System
 .DS_Store
 Thumbs.db
@@ -25,3 +28,6 @@ __pycache__/
 
 # Cloud Functions – zależności instaluje npm
 node_modules/
+
+# Logi emulatorów Firebase (testy reguł)
+*-debug.log
