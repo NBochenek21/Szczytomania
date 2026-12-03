@@ -163,6 +163,8 @@ fun MapScreen(
                         camera = map.cameraPosition
                     }
                     map.addOnMapClickListener { point ->
+                        // Stuknięcie w grupę szczytów (trójkąt z liczbą) tylko przybliża mapę.
+                        if (PeakLayer.zoomIntoClusterAt(map, point, density)) return@addOnMapClickListener true
                         val id = PeakLayer.peakIdAt(map, point, density)
                         selectedOnMap = id != null
                         viewModel.selectPeak(id)

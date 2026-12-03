@@ -139,8 +139,8 @@ fun ProfileScreen(
                     ThemeMode.DARK -> true
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PillButton(stringResource(R.string.settings_theme_light), selected = !dark, onClick = { ThemeSettings.set(context, ThemeMode.LIGHT) })
-                    PillButton(stringResource(R.string.settings_theme_dark), selected = dark, onClick = { ThemeSettings.set(context, ThemeMode.DARK) })
+                    PillButton(stringResource(R.string.settings_theme_light), selected = !dark, accent = true, onClick = { ThemeSettings.set(context, ThemeMode.LIGHT) })
+                    PillButton(stringResource(R.string.settings_theme_dark), selected = dark, accent = true, onClick = { ThemeSettings.set(context, ThemeMode.DARK) })
                 }
             }
             DashedDivider(Modifier.padding(horizontal = 16.dp))
@@ -220,11 +220,13 @@ private fun PrivacyRow(visibility: ConquestsVisibility, onChange: (ConquestsVisi
             PillButton(
                 stringResource(R.string.settings_privacy_friends),
                 selected = visibility == ConquestsVisibility.FRIENDS,
+                accent = true,
                 onClick = { onChange(ConquestsVisibility.FRIENDS) },
             )
             PillButton(
                 stringResource(R.string.settings_privacy_only_me),
                 selected = visibility == ConquestsVisibility.ONLY_ME,
+                accent = true,
                 onClick = { onChange(ConquestsVisibility.ONLY_ME) },
             )
         }

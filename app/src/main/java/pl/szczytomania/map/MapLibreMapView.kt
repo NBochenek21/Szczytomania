@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -27,6 +28,25 @@ val POLAND_CAMERA: CameraPosition = CameraPosition.Builder()
     .target(LatLng(51.9, 19.1))
     .zoom(5.0)
     .build()
+
+/**
+ * Obszar mapy: Polska z małym zapasem (szczyty przy granicy, np. Rysy czy Śnieżka, mają być w całości
+ * widoczne). Środek mapy nie wyjdzie poza ten prostokąt, a oddalić można najwyżej tak, żeby było widać
+ * całą Polskę – bez przewijania całego świata. Szczyty i mapy offline są tylko z Polski.
+ */
+object PolandArea {
+    const val NORTH = 55.2
+    const val SOUTH = 48.7
+    const val WEST = 13.8
+    const val EAST = 24.5
+
+    /** Najmniejsze przybliżenie – cała Polska na ekranie telefonu, ale nie cała Europa. */
+    const val MIN_ZOOM = 4.5
+
+    fun contains(lat: Double, lon: Double) = lat in SOUTH..NORTH && lon in WEST..EAST
+
+    val bounds: LatLngBounds get() = LatLngBounds.from(NORTH, EAST, SOUTH, WEST)
+}
 
 /**
  * Mapa MapLibre osadzona w Compose. MapView ma własny cykl życia,
@@ -48,6 +68,8 @@ fun MapLibreMapView(
         MapView(context).apply {
             onCreate(null)
             getMapAsync { map ->
+                map.setLatLngBoundsForCameraTarget(PolandArea.bounds)
+                map.setMinZoomPreference(PolandArea.MIN_ZOOM)
                 map.cameraPosition = initialCamera
                 styleLoader.start(this, map) { style -> currentOnStyleLoaded(map, style) }
             }
