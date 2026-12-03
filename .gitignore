@@ -28,3 +28,6 @@ __pycache__/
 
 # Cloud Functions – zależności instaluje npm
 node_modules/
+
+# Logi emulatorów Firebase (testy reguł)
+*-debug.log

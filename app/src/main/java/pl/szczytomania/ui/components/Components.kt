@@ -167,15 +167,22 @@ fun Tag(text: String, color: Color, modifier: Modifier = Modifier, dashed: Boole
 
 /** Zaokrąglony przycisk-pigułka: sortowanie, filtry. Zaznaczony jest wypełniony. */
 @Composable
-fun PillButton(text: String, selected: Boolean, onClick: () -> Unit, count: Int? = null) {
+fun PillButton(text: String, selected: Boolean, onClick: () -> Unit, count: Int? = null, accent: Boolean = false) {
     val colors = SzczytomaniaTheme.colors
     val shape = RoundedCornerShape(50)
-    val content = if (selected) colors.onSelected else MaterialTheme.colorScheme.onBackground
+    // accent – wybór w ustawieniach (motyw, prywatność): zielony jak przełącznik powiadomień. Zwykły
+    // wybrany przycisk ma kolor odwrotny do motywu, przez co przy "Jasny / Ciemny" wyglądał myląco.
+    val selectedColor = if (accent) colors.conquered else colors.selected
+    val content = when {
+        !selected -> MaterialTheme.colorScheme.onBackground
+        accent -> MaterialTheme.colorScheme.surface
+        else -> colors.onSelected
+    }
     Row(
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) colors.selected else Color.Transparent)
-            .border(1.5.dp, if (selected) colors.selected else MaterialTheme.colorScheme.outline, shape)
+            .background(if (selected) selectedColor else Color.Transparent)
+            .border(1.5.dp, if (selected) selectedColor else MaterialTheme.colorScheme.outline, shape)
             .clickable(onClick = onClick, role = Role.Tab)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,

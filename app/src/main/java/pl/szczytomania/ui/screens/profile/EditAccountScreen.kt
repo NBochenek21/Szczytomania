@@ -13,12 +13,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +38,7 @@ import pl.szczytomania.ui.components.ScreenHeader
 import pl.szczytomania.ui.components.framed
 import pl.szczytomania.ui.theme.SzczytomaniaTheme
 
-/** Edycja konta: nick, adres e-mail i hasło – każde w osobnej karcie z własnym przyciskiem. */
+/** Edycja konta: nick, adres e-mail, hasło i usunięcie konta – każde w osobnej karcie z własnym przyciskiem. */
 @Composable
 fun EditAccountScreen(
     currentNick: String,
@@ -49,6 +51,8 @@ fun EditAccountScreen(
     var emailPassword by rememberSaveable { mutableStateOf("") }
     var currentPassword by rememberSaveable { mutableStateOf("") }
     var newPassword by rememberSaveable { mutableStateOf("") }
+    var deletePassword by rememberSaveable { mutableStateOf("") }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -95,6 +99,36 @@ fun EditAccountScreen(
                 newPassword = ""
             }
         }
+
+        Section(stringResource(R.string.account_delete_title), AccountSection.DELETE, state) {
+            Text(
+                stringResource(R.string.account_delete_info),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Field(deletePassword, { deletePassword = it }, stringResource(R.string.account_current_password), password = true)
+            Action(
+                stringResource(R.string.account_delete),
+                state.busy == AccountSection.DELETE,
+                color = SzczytomaniaTheme.colors.trail,
+            ) { confirmDelete = true }
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.account_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.account_delete_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    viewModel.deleteAccount(deletePassword)
+                    deletePassword = ""
+                }) { Text(stringResource(R.string.account_delete), color = SzczytomaniaTheme.colors.trail) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 
@@ -139,12 +173,17 @@ private fun Field(
 }
 
 @Composable
-private fun Action(text: String, busy: Boolean, onClick: () -> Unit) {
+private fun Action(
+    text: String,
+    busy: Boolean,
+    color: androidx.compose.ui.graphics.Color = SzczytomaniaTheme.colors.conquered,
+    onClick: () -> Unit,
+) {
     Button(
         onClick = onClick,
         enabled = !busy,
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = SzczytomaniaTheme.colors.conquered),
+        colors = ButtonDefaults.buttonColors(containerColor = color),
         modifier = Modifier.fillMaxWidth().height(50.dp),
     ) {
         Text(if (busy) stringResource(R.string.account_busy) else text, style = MaterialTheme.typography.titleMedium)

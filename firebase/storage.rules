@@ -11,7 +11,8 @@ service firebase.storage {
         return request.auth != null && request.auth.uid == uid;
       }
 
-      // Na razie widzi je tylko właściciel – znajomym otworzymy je w tygodniu 5.
+      // Bezpośrednio czyta je tylko właściciel. Znajomi oglądają zdjęcie przez link z dokumentu
+      // zdobyczy (photoUrl), a dokument zdobyczy widzą tylko znajomi – pilnują tego reguły Firestore.
       allow read: if isOwner();
 
       // Tylko zmniejszone zdjęcie JPEG (ok. 0,3 MB, limit 2 MB) – nikt nie wrzuci dużych plików na nasz koszt.
@@ -20,7 +21,7 @@ service firebase.storage {
         && request.resource.contentType == 'image/jpeg'
         && request.resource.size < 2 * 1024 * 1024;
 
-      // Usuwanie – razem z kontem w tygodniu 7.
+      // Zdjęcia usuwa serwer razem z kontem (funkcja onAccountDeleted).
       allow delete: if false;
     }
 

@@ -50,6 +50,15 @@ class AuthRepository(private val auth: FirebaseAuth = FirebaseAuth.getInstance()
         reauthenticate(currentPassword).updatePassword(newPassword).await()
     }
 
+    /**
+     * Usuwa konto – po potwierdzeniu obecnym hasłem. Telefon usuwa tylko konto w Authentication;
+     * profil, zdobycze, zdjęcia, znajomości, zestawy i miejsca w wyzwaniach sprząta serwer
+     * (Cloud Function onAccountDeleted). Po usunięciu użytkownik jest wylogowany.
+     */
+    suspend fun deleteAccount(currentPassword: String) {
+        reauthenticate(currentPassword).delete().await()
+    }
+
     private suspend fun reauthenticate(password: String): FirebaseUser {
         val user = checkNotNull(auth.currentUser) { "Brak zalogowanego użytkownika" }
         user.reauthenticate(EmailAuthProvider.getCredential(checkNotNull(user.email), password)).await()

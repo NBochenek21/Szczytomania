@@ -134,6 +134,19 @@ Jak sprawdzić: zdobądź szczyt testowy, zrób zdjęcie i zapisz. Po chwili zdj
 a zdobycz w Firestore ma `photoStatus: uploaded`. W trybie samolotowym zdjęcie czeka w telefonie i wysyła się
 samo po powrocie zasięgu.
 
+### Obszar mapy – tylko Polska
+
+Mapa nie pozwala przewinąć się za granicę ani oddalić do widoku całego świata: środek mapy zostaje w prostokącie
+Polski z małym zapasem, a najmniejsze przybliżenie to cała Polska na ekranie (`PolandArea` w
+`map/MapLibreMapView.kt`). Wszystkie szczyty z pliku i regiony offline są w tym obszarze – pilnuje tego
+`PolandAreaTest`.
+
+### Grupowanie szczytów
+
+Przy oddalonej mapie (przybliżenie 8 i mniej) szczyty leżące blisko siebie łączą się w większy trójkąt z liczbą
+szczytów – zielony, gdy wszystkie w grupie są zdobyte. Stuknięcie w taki trójkąt przybliża mapę, aż szczyty się
+rozdzielą (`PeakLayer` w `map/PeakLayer.kt`).
+
 ## Mapy offline
 
 Ekran *Mapy offline* (menu) pobiera mapę wybranego regionu na telefon. Bez internetu MapLibre bierze
@@ -214,7 +227,7 @@ Wdrożenie (raz, potem po zmianach w `firebase/functions` albo regułach) – wy
 
 ```
 cd firebase/functions && npm install && cd ../..
-firebase deploy --only functions,firestore:rules
+firebase deploy --only functions,firestore:rules,storage
 ```
 
 Region funkcji (`firebase/functions/index.js`) musi pasować do lokalizacji bazy Firestore – domyślnie
@@ -260,6 +273,42 @@ nie trafiają do repozytorium.
 
 Ikona aplikacji jest wektorowa i adaptacyjna (`res/mipmap-anydpi/ic_launcher.xml`, rysunek w
 `res/drawable/ic_launcher_*.xml`) – z wersją jednokolorową do ikon motywowych Androida 13+.
+
+## Usuwanie konta
+
+Profil → *Edycja konta* → *Usuń konto*: obecne hasło i potwierdzenie w okienku. Wymaga internetu.
+
+Telefon usuwa tylko konto w Firebase Authentication (`AuthRepository.deleteAccount`). Resztę sprząta serwer –
+funkcja `onAccountDeleted` (`firebase/functions/accountCleanup.js`), bo część danych leży w cudzych dokumentach,
+których telefon nie może zmieniać:
+
+- profil `users/{uid}` ze zdobyczami i telefonami do powiadomień, rezerwacja nicku w `nicks` (nick się zwalnia),
+- znajomości i zaproszenia,
+- własne zestawy; z cudzych – miejsce na liście udostępnień,
+- własne wyzwania; z cudzych – miejsce w wyzwaniu i wynik,
+- zdjęcia ze szczytów w Storage (`users/{uid}/...`).
+
+Reguły nie pozwalają telefonowi usuwać profilu, zdobyczy ani zdjęć – funkcja ma uprawnienia administratora.
+
+## Testy reguł bezpieczeństwa
+
+`firebase/rules-tests` – testy reguł Firestore i Storage na emulatorze Firebase (profile i nicki, znajomi i kto
+widzi zdobycze, zdobycze i zdjęcia, zestawy, wyzwania) oraz test sprzątania danych po usunięciu konta.
+Wymagają Node.js, Javy (emulator) i Firebase CLI (`npm install -g firebase-tools`):
+
+```
+cd firebase/functions && npm install && cd ../rules-tests
+npm install
+npm test
+```
+
+Każdy test zapisuje albo czyta dane tak jak aplikacja i sprawdza, czy reguły na to pozwalają (np. „obcy nie widzi
+zdobyczy”, „nie można zaprosić do wyzwania obcej osoby”). Po każdej zmianie reguł: `npm test`, potem publikacja
+(`firebase deploy --only firestore:rules,storage` albo wklejenie w konsoli).
+
+## Testy na telefonach (wersja 1.0)
+
+Lista do sprawdzenia na co najmniej 3 telefonach (karta projektu, tydzień 8): `docs/testy_na_telefonach.md`.
 
 ## Struktura projektu
 

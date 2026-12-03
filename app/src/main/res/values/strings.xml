@@ -168,6 +168,12 @@
     <string name="account_password_changed">Hasło zmienione.</string>
     <string name="account_wrong_password">Nieprawidłowe obecne hasło.</string>
     <string name="account_busy">Chwileczkę…</string>
+    <string name="account_delete_title">Usuń konto</string>
+    <string name="account_delete_info">Usunięcie jest nieodwracalne: znikną profil, zdobycze ze zdjęciami, znajomi, własne zestawy i wyzwania, a Twój nick się zwolni. Wymaga internetu.</string>
+    <string name="account_delete">Usuń konto</string>
+    <string name="account_delete_confirm_title">Usunąć konto na zawsze?</string>
+    <string name="account_delete_confirm_text">Tego nie da się cofnąć. Wszystkie Twoje dane zostaną usunięte z serwera.</string>
+    <string name="account_deleted">Konto usunięte.</string>
     <string name="profile_open">Otwórz profil</string>
     <string name="profile_member_since">w Szczytomanii od %1$s</string>
     <string name="profile_highest">najwyżej</string>
