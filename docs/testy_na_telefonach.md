@@ -47,6 +47,19 @@ Przy każdym punkcie wpisz ✅ albo ❌ i krótki opis błędu.
 | Obrót ekranu / powrót z tła nie gubi stanu | | | |
 | Brak awarii (aplikacja się nie zamyka) | | | |
 
+## Testy automatyczne i emulator (4.12.2026, wersja 1.0.1)
+
+Przed testami na telefonach – wszystko przechodzi:
+
+| Co | Wynik |
+|---|---|
+| Testy jednostkowe aplikacji (`./gradlew testDebugUnitTest`) | ✅ 92 / 92 |
+| Testy Cloud Functions (`firebase/functions`, `npm test`) | ✅ 4 / 4 |
+| Testy reguł Firestore i Storage na emulatorze (`firebase/rules-tests`, `npm test`) | ✅ 123 / 123 |
+| Emulator Android 16 (API 36): instalacja APK release, mapa, profil, edycja konta | ✅ |
+| Emulator: obrót ekranu i powrót z tła nie gubią ekranu | ✅ |
+| Emulator: brak awarii aplikacji (`adb logcat -b crash`) | ✅ |
+
 ## Znalezione błędy
 
 | Telefon | Co się stało | Jak powtórzyć | Kto poprawia |

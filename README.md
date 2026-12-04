@@ -266,7 +266,7 @@ znajomych do `users/{uid}/conquests`, profil znajomego pokazuje „ukrywa swoje 
 ./gradlew assembleRelease
 ```
 
-Plik: `app/build/outputs/apk/release/app-release.apk` (wersja 1.0.0). Jest podpisany kluczem debug z Android
+Plik: `app/build/outputs/apk/release/app-release.apk` (wersja 1.0.1). Jest podpisany kluczem debug z Android
 Studio, więc instaluje się na każdym telefonie z Androidem 8.0+ (trzeba zezwolić na instalację z nieznanych
 źródeł). Klucz MapTiler z `local.properties` trafia do pliku – bez niego mapa używa OpenFreeMap. Pliki `.apk`
 nie trafiają do repozytorium.
@@ -309,6 +309,7 @@ zdobyczy”, „nie można zaprosić do wyzwania obcej osoby”). Po każdej zmi
 ## Testy na telefonach (wersja 1.0)
 
 Lista do sprawdzenia na co najmniej 3 telefonach (karta projektu, tydzień 8): `docs/testy_na_telefonach.md`.
+Podsumowanie projektu i plan prezentacji: `docs/podsumowanie_i_prezentacja.md`.
 
 ## Struktura projektu
 
